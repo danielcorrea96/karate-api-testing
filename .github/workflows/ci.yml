@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Cada día: detecta a tiempo si una API pública cambia o deja de responder.
+  schedule:
+    - cron: '0 6 * * *'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mock:
+    name: Formato, convenciones y API mock
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Formato, convenciones y escenarios @mock (sin red)
+        run: ./gradlew spotlessCheck test -Dkarate.tags=@mock -Dkarate.env=ci
+
+      - name: Resumen
+        if: always()
+        run: python3 scripts/junit-summary.py build/karate-reports/junit-xml "API mock (local)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar informe Karate
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: karate-report-mock
+          path: build/karate-reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  public-apis:
+    name: APIs públicas (DummyJSON REST + SOAP)
+    needs: mock
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Escenarios @public
+        run: ./gradlew test --tests '*KarateSuiteTest' -Dkarate.tags=@public -Dkarate.env=ci
+
+      - name: Resumen
+        if: always()
+        run: python3 scripts/junit-summary.py build/karate-reports/junit-xml "APIs públicas" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar informe Karate
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: karate-report-public
+          path: build/karate-reports/
+          retention-days: 14
+          if-no-files-found: ignore

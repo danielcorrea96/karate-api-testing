@@ -1,40 +1,23 @@
-# Compiled class file
-*.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-*.apk
-*.stackdump
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-
-# Ignore
-.idea/
+# Build
+build/
 target/
 .gradle/
-history/
-build/
-*.DS_Store
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
 
-# Ignore Gradle project-specific cache directory
-/build/
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+bin/
 
+# SO
+.DS_Store
 
-
-
+# Secretos / entorno local
+.env
+*.env
+!.env.example

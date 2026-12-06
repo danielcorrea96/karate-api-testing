@@ -1,0 +1,15 @@
+{
+  "id": "#number",
+  "title": "#string",
+  "description": "#string",
+  "category": "#string",
+  "price": "#number? _ > 0",
+  "discountPercentage": "#number",
+  "rating": "#number? _ >= 0 && _ <= 5",
+  "stock": "#number? _ >= 0",
+  "tags": "#[] #string",
+  "brand": "##string",
+  "sku": "#string",
+  "images": "#[] #string",
+  "thumbnail": "#string"
+}
