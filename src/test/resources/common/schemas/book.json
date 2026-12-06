@@ -1,0 +1,8 @@
+{
+  "id": "#number",
+  "title": "#string",
+  "author": "#string",
+  "isbn": "#regex \\d{13}",
+  "year": "##number",
+  "available": "#boolean"
+}
